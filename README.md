@@ -17,10 +17,10 @@ npm run build    # сборка в dist/
 Каждый `git push` в ветку `main` собирает и публикует сайт на Cloudflare:
 
 1. GitHub хранит код.
-2. Cloudflare Workers Builds следит за репозиторием, запускает `npm run build`, затем `npx wrangler deploy`.
+2. Cloudflare Workers Builds следит за репозиторием и запускает `npx wrangler deploy`. Перед публикацией Wrangler сам выполняет `npm run build` (см. `build.command` в `wrangler.jsonc`), поэтому поле Build command в панели можно оставить пустым.
 3. Настройки хостинга лежат в [`wrangler.jsonc`](wrangler.jsonc): раздаётся папка `dist`, а любые неизвестные адреса отдают `index.html` (нужно для маршрутов React Router).
 
-Настройка в панели Cloudflare: **Workers & Pages → Create → Import a repository** → выбрать этот репозиторий. Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
+Настройка в панели Cloudflare: **Workers & Pages → Create → Import a repository** → выбрать этот репозиторий. Deploy command: `npx wrangler deploy`.
 
 ## Фотографии
 
