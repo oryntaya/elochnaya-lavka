@@ -6,7 +6,8 @@ import {
   useReducer,
   type ReactNode,
 } from "react";
-import { bySlug, FREE_SHIPPING_FROM, SHIPPING_COST } from "../data/products";
+import { bySlug } from "../data/products";
+import { leftForFreeShipping, shippingFor } from "../lib/shipping";
 
 type Lines = Record<string, number>; // slug -> qty
 
@@ -92,14 +93,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       count += qty;
       subtotal += p.price * qty;
     }
-    const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;
+    const shipping = shippingFor(subtotal);
     return {
       lines,
       count,
       subtotal,
       shipping,
       total: subtotal + shipping,
-      remainingForFree: Math.max(0, FREE_SHIPPING_FROM - subtotal),
+      remainingForFree: leftForFreeShipping(subtotal),
       add: (slug, qty) => dispatch({ type: "add", slug, qty }),
       setQty: (slug, qty) => dispatch({ type: "set", slug, qty }),
       remove: (slug) => dispatch({ type: "remove", slug }),

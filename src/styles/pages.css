@@ -100,7 +100,7 @@
 .credit-list b { display: block; }
 .credit-list span { font-size: var(--text-sm); }
 .credit-list a { color: var(--color-accent-text); display: inline-block; padding-block: 2px; }
-.site-footer { border-top: 1px solid var(--color-border); background: var(--color-surface); padding-block: var(--space-6); font-size: var(--text-sm); }
+.site-footer { border-top: 1px solid var(--color-border); background: var(--color-surface); padding-block: var(--space-6) calc(var(--control-lg) + var(--space-6)); font-size: var(--text-sm); }
 .footer-grid { display: grid; gap: var(--space-5); }
 .footer-brand { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-1); }
 .footer-title { font-weight: 600; margin-bottom: var(--space-1); }
