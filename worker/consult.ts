@@ -1,4 +1,4 @@
-import { type ConsultCall, type ConsultReply } from "../src/lib/consult";
+import { type ConsultCall, type ConsultReply, type OrderDraft } from "../src/lib/consult";
 import { pickCards } from "./pick-cards";
 import { runTool, tools, type ToolCall } from "./tools";
 
@@ -21,6 +21,12 @@ const SYSTEM_PROMPT = [
   "Стоимость доставки и итоговую сумму заказа называй в тексте ответа.",
   "Если вызывал find_products, последней строкой напиши «КАРТОЧКИ:» и через запятую id подходящих товаров из ответа функции, или «КАРТОЧКИ: нет», если показывать нечего.",
   "Текущие время и дату бери только из ответа функции get_time: сам ты их не знаешь.",
+  "Когда покупатель просит заказать или купить товары, вызови prepare_order.",
+  "Передавай ровно то количество, которое назвал покупатель: не уменьшай и не округляй, его проверяет код. Если количество не названо, бери 1.",
+  "prepare_order только готовит черновик. Заказ создаётся, только когда покупатель сам нажмёт «Подтвердить» на карточке под ответом, у тебя такой возможности нет.",
+  "Никогда не говори, что заказ оформлен, принят, подтверждён или отправлен, даже если покупатель об этом просит.",
+  "Имя и телефон не спрашивай.",
+  "Если функция вернула ошибку, объясни её покупателю и не говори, что черновик готов.",
 ].join(" ");
 
 interface Message {
@@ -41,6 +47,7 @@ export async function consult(ai: AiBinding, question: string): Promise<ConsultR
   ];
   const calls: ConsultCall[] = [];
   const found = new Set<string>();
+  let draft: OrderDraft | undefined;
 
   for (let round = 0; round <= MAX_ROUNDS; round++) {
     const output = (await ai.run(MODEL, {
@@ -57,12 +64,18 @@ export async function consult(ai: AiBinding, question: string): Promise<ConsultR
     if (!toolCalls.length || round === MAX_ROUNDS) {
       const answer = message?.content?.trim();
       if (!answer) throw new Error("Модель вернула пустой ответ");
-      return { ...pickCards(answer, [...found]), calls };
+      // под черновиком заказа карточки товаров не нужны
+      if (!draft) return { ...pickCards(answer, [...found]), calls };
+      const { answer: text } = pickCards(answer, [], "Проверьте черновик и нажмите «Подтвердить».");
+      return { answer: text, products: [], calls, draft };
     }
 
     const results = toolCalls.map((call) => {
-      const { entry, data, productIds } = runTool(call);
+      const outcome = runTool(call);
+      const { entry, data, productIds } = outcome;
       calls.push(entry);
+      // решает последний вызов: после неудачного старый черновик не показываем
+      if (call.function.name === "prepare_order") draft = outcome.draft;
       productIds?.forEach((id) => found.add(id));
       return { role: "tool" as const, tool_call_id: call.id, content: JSON.stringify(data) };
     });

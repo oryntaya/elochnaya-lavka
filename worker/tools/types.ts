@@ -1,7 +1,9 @@
+import type { OrderDraft } from "../../src/lib/consult";
+
 /** Что функция отдаёт: данные для модели и строку для журнала, либо ошибку. */
 export type ToolOutcome =
   | { error: string }
-  | { data: unknown; summary: string; productIds?: string[] };
+  | { data: unknown; summary: string; productIds?: string[]; draft?: OrderDraft };
 
 export interface Tool {
   schema: {
@@ -9,7 +11,7 @@ export interface Tool {
     function: {
       name: string;
       description: string;
-      parameters: { type: "object"; properties: Record<string, object> };
+      parameters: { type: "object"; properties: Record<string, object>; required?: string[] };
     };
   };
   /** args уже проверены: это объект только с ключами из properties */

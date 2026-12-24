@@ -1,11 +1,12 @@
-import type { ConsultCall } from "../../src/lib/consult";
+import type { ConsultCall, OrderDraft } from "../../src/lib/consult";
 import { getDeliveryCost } from "./delivery";
 import { findProducts } from "./find-products";
 import { getTime } from "./get-time";
+import { prepareOrder } from "./prepare-order";
 import type { Tool } from "./types";
 
 /** Новая функция: файл рядом и строка в этом списке. */
-export const tools: Tool[] = [findProducts, getDeliveryCost, getTime];
+export const tools: Tool[] = [findProducts, getDeliveryCost, getTime, prepareOrder];
 
 export interface ToolCall {
   id: string;
@@ -14,7 +15,7 @@ export interface ToolCall {
 }
 
 /** Выполняет запрошенный моделью вызов и при необходимости чинит его аргументы в истории. */
-export function runTool(call: ToolCall): { entry: ConsultCall; data: unknown; productIds?: string[] } {
+export function runTool(call: ToolCall): { entry: ConsultCall; data: unknown; productIds?: string[]; draft?: OrderDraft } {
   const { name } = call.function;
   const tool = tools.find((t) => t.schema.function.name === name);
   const fail = (args: unknown, error: string) => ({
@@ -43,5 +44,6 @@ export function runTool(call: ToolCall): { entry: ConsultCall; data: unknown; pr
 
   const outcome = tool.run(args as Record<string, unknown>);
   if ("error" in outcome) return fail(args, outcome.error);
-  return { entry: { name, args, result: outcome.summary }, data: outcome.data, productIds: outcome.productIds };
+  const { data, summary, productIds, draft } = outcome;
+  return { entry: { name, args, result: summary }, data, productIds, draft };
 }

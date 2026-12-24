@@ -72,6 +72,17 @@
 .consult-log code { overflow-wrap: anywhere; color: var(--color-text); }
 html:has(.consult[open]) { overflow: hidden; }
 
+/* OrderCard: черновик заказа от консультанта */
+.order-card { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-border-control); }
+.order-card h3 { font-size: var(--text-lg); }
+.order-card ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.order-card li, .order-card dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.order-card li > :last-child, .order-card li .muted, .order-card dd { white-space: nowrap; }
+.order-card dl { display: grid; gap: var(--space-1); margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+.order-card dd { margin: 0; }
+.order-total { font-weight: 700; font-size: var(--text-lg); }
+.order-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
 /* Badge, рейтинг, цена */
 .badge { position: absolute; left: var(--space-2); top: var(--space-2); z-index: 1; padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-xs); font-weight: 700; }
 .rating { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); }

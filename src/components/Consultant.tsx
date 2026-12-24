@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { bySlug } from "../data/products";
 import { MAX_QUESTION, type ConsultReply } from "../lib/consult";
 import { ChatIcon, CloseIcon } from "./Icons";
+import { OrderCard } from "./OrderCard";
 import { ProductCard } from "./ProductCard";
 import { Button, buttonClass } from "./ui/Button";
 
@@ -17,7 +18,7 @@ export function Consultant() {
 
   // карточки ниже формы: подводим к ним, чтобы не искать прокруткой
   useEffect(() => {
-    if (reply?.products.length) resultRef.current?.scrollIntoView({ block: "start" });
+    if (reply?.products.length || reply?.draft) resultRef.current?.scrollIntoView({ block: "start" });
   }, [reply]);
 
   const open = () => {
@@ -101,6 +102,8 @@ export function Consultant() {
             {error && <p className="field-error">{error}</p>}
             {reply && <p className="consult-answer">{reply.answer}</p>}
           </div>
+
+          {reply?.draft && <OrderCard draft={reply.draft} />}
 
           {cards.length > 0 && (
             // переход на страницу товара закрывает окно
