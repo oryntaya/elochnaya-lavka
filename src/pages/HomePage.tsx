@@ -1,10 +1,12 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { categories, products, type CategoryId } from "../data/products";
 import { ProductCard } from "../components/ProductCard";
 import { GiftIcon, SearchIcon, ShieldIcon, TruckIcon } from "../components/Icons";
 import { plural } from "../lib/format";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { Button, buttonClass } from "../components/ui/Button";
+import { EmptyState } from "../components/ui/EmptyState";
 
 type Sort = "popular" | "price-asc" | "price-desc" | "rating";
 
@@ -22,6 +24,16 @@ export function HomePage() {
   const cat = (params.get("cat") as CategoryId | null) ?? null;
   const sortParam = params.get("sort") as Sort | null;
   const sort: Sort = sortParam && sortParam in sorters ? sortParam : "popular";
+
+  // на телефоне выбранный фильтр может оказаться за краем ленты
+  const chipsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = chipsRef.current;
+    const active = box?.querySelector('[aria-pressed="true"]');
+    if (!box || !active) return;
+    const hidden = active.getBoundingClientRect().right - (box.getBoundingClientRect().right - 48);
+    if (hidden > 0) box.scrollLeft += hidden;
+  }, [cat]);
 
   const update = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -64,19 +76,13 @@ export function HomePage() {
           <p className="hero-lead">
             Шары, венки, пряничные домики и свечи для тёплого праздника дома. Доставка по Казахстану.
           </p>
-          <a className="btn btn-gold" href="#catalog">Смотреть каталог</a>
+          <a className={buttonClass({ variant: "gold" })} href="#catalog">Смотреть каталог</a>
         </div>
-      </section>
-
-      <section className="container perks" aria-label="Преимущества">
-        <div className="perk"><TruckIcon /><span>Бесплатная доставка от <b>25&nbsp;000&nbsp;₸</b></span></div>
-        <div className="perk"><GiftIcon /><span>Подарочная упаковка к любому заказу</span></div>
-        <div className="perk"><ShieldIcon /><span>Возврат в течение <b>14 дней</b></span></div>
       </section>
 
       <section className="container catalog" id="catalog" aria-labelledby="catalog-title">
         <div className="section-head">
-          <h2 id="catalog-title">Каталог</h2>
+          <h2 id="catalog-title" className="section-title">Каталог</h2>
           <label className="search">
             <SearchIcon />
             <span className="sr-only">Поиск по каталогу</span>
@@ -90,7 +96,7 @@ export function HomePage() {
         </div>
 
         <div className="toolbar">
-          <div className="chips" role="group" aria-label="Категории">
+          <div className="chips" ref={chipsRef} role="group" aria-label="Категории">
             <button type="button" className="chip" aria-pressed={!cat} onClick={() => update({ cat: null })}>Все</button>
             {categories.map((c) => (
               <button
@@ -108,7 +114,7 @@ export function HomePage() {
             <span className="muted" aria-live="polite">
               {list.length} {plural(list.length, "товар", "товара", "товаров")}
             </span>
-            <select value={sort} onChange={(e) => update({ sort: e.target.value === "popular" ? null : e.target.value })} aria-label="Сортировка">
+            <select className="select" value={sort} onChange={(e) => update({ sort: e.target.value === "popular" ? null : e.target.value })} aria-label="Сортировка">
               <option value="popular">Популярные</option>
               <option value="price-asc">Сначала дешевле</option>
               <option value="price-desc">Сначала дороже</option>
@@ -124,12 +130,21 @@ export function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="empty">
-            <p className="empty-title">Ничего не нашлось</p>
+          <EmptyState
+            art="search"
+            level="h2"
+            title="Ничего не нашлось"
+            action={<Button onClick={() => setParams({}, { replace: true })}>Сбросить фильтры</Button>}
+          >
             <p className="muted">Попробуйте другой запрос или сбросьте фильтры.</p>
-            <button type="button" className="btn" onClick={() => setParams({}, { replace: true })}>Сбросить фильтры</button>
-          </div>
+          </EmptyState>
         )}
+      </section>
+
+      <section className="container perks" aria-label="Преимущества">
+        <div className="perk"><TruckIcon /><span>Бесплатная доставка от <b>25&nbsp;000&nbsp;₸</b></span></div>
+        <div className="perk"><GiftIcon /><span>Подарочная упаковка к любому заказу</span></div>
+        <div className="perk"><ShieldIcon /><span>Возврат в течение <b>14 дней</b></span></div>
       </section>
     </>
   );

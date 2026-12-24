@@ -1,14 +1,12 @@
-import { Link } from "react-router-dom";
+import { ButtonLink } from "../components/ui/Button";
+import { EmptyState } from "../components/ui/EmptyState";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
 export function NotFoundPage() {
   useDocumentTitle("Страница не найдена");
   return (
-    <div className="container narrow empty">
-      <p className="eyebrow">Ошибка 404</p>
-      <h1>Такой страницы нет</h1>
+    <EmptyState art="lost" eyebrow="Ошибка 404" title="Такой страницы нет" action={<ButtonLink to="/">В каталог</ButtonLink>}>
       <p className="muted">Возможно, ссылка устарела. Вернитесь в каталог.</p>
-      <Link to="/" className="btn">В каталог</Link>
-    </div>
+    </EmptyState>
   );
 }

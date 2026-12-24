@@ -8,11 +8,17 @@ import { ProductCard } from "../components/ProductCard";
 import { QuantityStepper } from "../components/QuantityStepper";
 import { Rating } from "../components/Rating";
 import { CheckIcon, GiftIcon, TruckIcon } from "../components/Icons";
+import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { NotFoundPage } from "./NotFoundPage";
 
 export function ProductPage() {
   const { slug = "" } = useParams();
+  // key сбрасывает количество при переходе к другому товару
+  return <ProductView key={slug} slug={slug} />;
+}
+
+function ProductView({ slug }: { slug: string }) {
   const product = bySlug(slug);
   useDocumentTitle(product?.name);
   const { add } = useCart();
@@ -57,9 +63,10 @@ export function ProductPage() {
 
           <div className="buy-row">
             <QuantityStepper value={qty} onChange={setQty} />
-            <button type="button" className={`btn btn-grow ${added ? "btn-done" : ""}`} onClick={onAdd}>
-              {added ? <><CheckIcon width={18} height={18} /> Добавлено в корзину</> : "В корзину"}
-            </button>
+            <Button grow done={added} onClick={onAdd}>
+              {added ? <><CheckIcon width={18} height={18} /> Добавлено</> : "В корзину"}
+            </Button>
+            <span className="sr-only" role="status">{added ? `${product.name}: добавлено в корзину` : ""}</span>
           </div>
 
           <ul className="mini-perks">
@@ -67,10 +74,10 @@ export function ProductPage() {
             <li><GiftIcon /> Подарочная упаковка по запросу</li>
           </ul>
 
-          <h2 className="h3">Описание</h2>
+          <h2>Описание</h2>
           <p>{product.description}</p>
 
-          <h2 className="h3">Характеристики</h2>
+          <h2>Характеристики</h2>
           <dl className="specs">
             {product.details.map(([k, v]) => (
               <div key={k}>
@@ -83,7 +90,7 @@ export function ProductPage() {
       </div>
 
       <section className="related" aria-labelledby="related-title">
-        <h2 id="related-title">Вам тоже понравится</h2>
+        <h2 id="related-title" className="section-title">Вам тоже понравится</h2>
         <div className="grid">
           {related.map((p) => (
             <ProductCard key={p.slug} product={p} />
