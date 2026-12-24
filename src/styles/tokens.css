@@ -1,0 +1,78 @@
+/* Токены дизайн-системы «Зимняя витрина». Описание: docs/design-system.md */
+:root {
+  /* цвета: светлая тема */
+  --color-bg: #f6efe2;
+  --color-surface: #fffaf1;
+  --color-surface-2: #efe5d2;
+  --color-text: #17261f;
+  --color-text-muted: #55645c;
+  --color-primary: #12332a;
+  --color-on-primary: #fdf6e6;
+  --color-accent: #a2262d;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #a2262d;
+  --color-gold: #d9b66b;
+  --color-on-gold: #2b2108;
+  --color-gold-text: #765610;
+  --color-star: #a87a14;
+  --color-success: #23663f;
+  --color-on-success: #ffffff;
+  --color-border: #e2d6bd;
+  --color-border-control: #867a60;
+  --color-focus: #a2262d;
+
+  /* типографика */
+  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.75rem, 1.5rem + 1.1vw, 2.25rem);
+  --text-3xl: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem);
+
+  /* отступы: шаг 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* формы, тени, размеры */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(30 25 10 / 0.06);
+  --shadow-2: 0 2px 4px rgb(30 25 10 / 0.08), 0 12px 28px rgb(30 25 10 / 0.12);
+  --control: 44px;
+  --control-lg: 48px;
+  --header: 64px;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0d1a16;
+  --color-surface: #14261f;
+  --color-surface-2: #1b3329;
+  --color-text: #f3ead7;
+  --color-text-muted: #a9b8ad;
+  --color-primary: #d9b66b;
+  --color-on-primary: #1b1405;
+  --color-accent: #b4323a;
+  --color-accent-text: #f28e92;
+  --color-gold-text: #e3c27a;
+  --color-star: #e3c27a;
+  --color-success: #2b7449;
+  --color-border: #284238;
+  --color-border-control: #66897c;
+  --color-focus: #f0cf85;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 32px rgb(0 0 0 / 0.45);
+
+  color-scheme: dark;
+}

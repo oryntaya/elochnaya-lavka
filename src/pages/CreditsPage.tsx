@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { ButtonLink } from "../components/ui/Button";
 import { credits } from "../data/credits";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 
@@ -6,7 +6,7 @@ export function CreditsPage() {
   useDocumentTitle("Авторы фотографий");
   return (
     <div className="container narrow credits">
-      <h1>Авторы фотографий</h1>
+      <h1 className="section-title">Авторы фотографий</h1>
       <p className="lead">
         Все фотографии опубликованы авторами под свободными лицензиями. Спасибо им! В демонстрационном магазине снимки иллюстрируют товары.
       </p>
@@ -23,7 +23,7 @@ export function CreditsPage() {
           </li>
         ))}
       </ul>
-      <Link to="/" className="btn">В каталог</Link>
+      <ButtonLink to="/">В каталог</ButtonLink>
     </div>
   );
 }

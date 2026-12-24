@@ -14,7 +14,8 @@ type Action =
   | { type: "add"; slug: string; qty?: number }
   | { type: "set"; slug: string; qty: number }
   | { type: "remove"; slug: string }
-  | { type: "clear" };
+  | { type: "clear" }
+  | { type: "restore"; lines: Lines };
 
 const MAX_QTY = 20;
 const KEY = "cart:v1";
@@ -35,6 +36,8 @@ function reducer(state: Lines, a: Action): Lines {
       return without(state, a.slug);
     case "clear":
       return {};
+    case "restore":
+      return { ...state, ...a.lines };
   }
 }
 
@@ -64,6 +67,7 @@ interface CartValue {
   setQty: (slug: string, qty: number) => void;
   remove: (slug: string) => void;
   clear: () => void;
+  restore: (lines: Lines) => void;
 }
 
 const CartContext = createContext<CartValue | null>(null);
@@ -100,6 +104,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setQty: (slug, qty) => dispatch({ type: "set", slug, qty }),
       remove: (slug) => dispatch({ type: "remove", slug }),
       clear: () => dispatch({ type: "clear" }),
+      restore: (restored) => dispatch({ type: "restore", lines: restored }),
     };
   }, [lines]);
 
